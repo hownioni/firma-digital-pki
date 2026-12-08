@@ -37,7 +37,8 @@ class AdminControlador extends Controlador
             'ok'          => true,
             'admin'       => $admin?->toArray(),
             'pendientes'  => $this->certificados->contarPorEstado(CertificadoUsuario::PENDIENTE),
-            'emitidos'    => $this->certificados->contarPorEstado(CertificadoUsuario::EMITIDO),
+            // Solo cuentan los que firmó la raíz vigente: los de una raíz anterior ya no verifican.
+            'emitidos'    => $admin === null ? 0 : $this->certificados->contarEmitidosPor((int) $admin->getId()),
             'historial'   => $this->getAdministradores()->contarHistorial(),
         ]);
     }
@@ -120,8 +121,8 @@ class AdminControlador extends Controlador
 
         return Respuesta::exito(
             count($emitidos) === 1
-                ? 'Certificado emitido para ' . $emitidos[0] . '.'
-                : count($emitidos) . ' certificados emitidos.',
+                ? 'Certificado firmado para ' . $emitidos[0] . '.'
+                : count($emitidos) . ' certificados firmados.',
             ['emitidos' => $emitidos]
         );
     }

@@ -37,6 +37,15 @@ class CertificadoRepositorio extends Repositorio
         return (int) $this->ejecutar('SELECT COUNT(*) FROM certificado_usuario WHERE estado = ?', [$estado])->fetchColumn();
     }
 
+    /** Certificados emitidos por un certificado raíz concreto (los que siguen en su cadena). */
+    public function contarEmitidosPor(int $administradorId): int
+    {
+        return (int) $this->ejecutar(
+            "SELECT COUNT(*) FROM certificado_usuario WHERE estado = 'emitido' AND administrador_id = ?",
+            [$administradorId]
+        )->fetchColumn();
+    }
+
     public function insertar(CertificadoUsuario $certificado): void
     {
         $this->ejecutar(

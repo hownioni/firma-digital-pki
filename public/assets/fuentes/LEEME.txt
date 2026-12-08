@@ -1,0 +1,8 @@
+Fuentes incluidas para que el sistema funcione sin conexión a internet.
+Todas se distribuyen bajo la SIL Open Font License 1.1 (https://openfontlicense.org).
+
+- Public Sans (USWDS)           — interfaz
+- Source Serif 4 (Adobe)        — títulos y documentos
+- IBM Plex Mono (IBM)           — firma, número de serie y huella
+
+Archivos obtenidos de Fontsource (https://fontsource.org), subconjunto "latin".
