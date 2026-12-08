@@ -1,0 +1,6 @@
+# Nunca versionar llaves ni certificados generados durante las pruebas
+*.pem
+*.key
+*.crt
+*.csr
+.env

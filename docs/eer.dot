@@ -1,0 +1,87 @@
+// Diagrama EER de la base de datos firma_digital (notación pata de gallo)
+// Generar: dot -Tpdf docs/eer.dot -o docs/eer.pdf ; dot -Tpng -Gdpi=200 docs/eer.dot -o docs/eer.png
+digraph EER {
+  graph [rankdir=LR, splines=spline, nodesep=0.6, ranksep=1.6, fontname="Helvetica", bgcolor="white", pad=0.3];
+  node  [shape=plain, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, color="#444444", penwidth=1.2];
+
+  administrador [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#1f4fb4">
+      <tr><td bgcolor="#1f4fb4" colspan="2"><font color="white"><b>administrador</b></font></td></tr>
+      <tr><td align="left">🔑 <b>id</b></td><td align="left" port="id">INT UNSIGNED</td></tr>
+      <tr><td align="left">nombre</td><td align="left">VARCHAR(120)</td></tr>
+      <tr><td align="left">correo</td><td align="left">VARCHAR(160)</td></tr>
+      <tr><td align="left">organizacion</td><td align="left">VARCHAR(160)</td></tr>
+      <tr><td align="left">unidad</td><td align="left">VARCHAR(120)</td></tr>
+      <tr><td align="left">localidad</td><td align="left">VARCHAR(120)</td></tr>
+      <tr><td align="left">estado</td><td align="left">VARCHAR(120)</td></tr>
+      <tr><td align="left">pais</td><td align="left">CHAR(2)</td></tr>
+      <tr><td align="left">certificado_pem</td><td align="left">TEXT</td></tr>
+      <tr><td align="left">numero_serie</td><td align="left">VARCHAR(64)</td></tr>
+      <tr><td align="left">huella_sha256 <i>(UQ)</i></td><td align="left">CHAR(64)</td></tr>
+      <tr><td align="left">valido_desde</td><td align="left">DATETIME</td></tr>
+      <tr><td align="left">valido_hasta</td><td align="left">DATETIME</td></tr>
+      <tr><td align="left">activo</td><td align="left">TINYINT(1)</td></tr>
+      <tr><td align="left">creado_en</td><td align="left">DATETIME</td></tr>
+    </table>>];
+
+  usuario [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#1f4fb4">
+      <tr><td bgcolor="#1f4fb4" colspan="2"><font color="white"><b>usuario</b></font></td></tr>
+      <tr><td align="left">🔑 <b>id</b></td><td align="left" port="id">INT UNSIGNED</td></tr>
+      <tr><td align="left">nombre</td><td align="left">VARCHAR(120)</td></tr>
+      <tr><td align="left">correo <i>(UQ)</i></td><td align="left">VARCHAR(160)</td></tr>
+      <tr><td align="left">organizacion</td><td align="left">VARCHAR(160)</td></tr>
+      <tr><td align="left">unidad</td><td align="left">VARCHAR(120)</td></tr>
+      <tr><td align="left">localidad</td><td align="left">VARCHAR(120)</td></tr>
+      <tr><td align="left">estado</td><td align="left">VARCHAR(120)</td></tr>
+      <tr><td align="left">pais</td><td align="left">CHAR(2)</td></tr>
+      <tr><td align="left">creado_en</td><td align="left">DATETIME</td></tr>
+      <tr><td align="left">actualizado_en</td><td align="left">DATETIME</td></tr>
+    </table>>];
+
+  certificado_usuario [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#1f4fb4">
+      <tr><td bgcolor="#1f4fb4" colspan="2"><font color="white"><b>certificado_usuario</b></font></td></tr>
+      <tr><td align="left">🔑 <b>id</b></td><td align="left">INT UNSIGNED</td></tr>
+      <tr><td align="left" port="usuario">◆ usuario_id <i>(FK)</i></td><td align="left">INT UNSIGNED</td></tr>
+      <tr><td align="left" port="admin">◇ administrador_id <i>(FK, NULL)</i></td><td align="left">INT UNSIGNED</td></tr>
+      <tr><td align="left">csr_pem</td><td align="left">TEXT</td></tr>
+      <tr><td align="left">certificado_pem <i>(NULL)</i></td><td align="left">TEXT</td></tr>
+      <tr><td align="left">numero_serie</td><td align="left">VARCHAR(64)</td></tr>
+      <tr><td align="left">huella_sha256</td><td align="left">CHAR(64)</td></tr>
+      <tr><td align="left">estado</td><td align="left">ENUM(pendiente, emitido,<br/>rechazado, reemplazado)</td></tr>
+      <tr><td align="left">creado_en</td><td align="left">DATETIME</td></tr>
+      <tr><td align="left">emitido_en</td><td align="left">DATETIME</td></tr>
+    </table>>];
+
+  solicitud_empleo [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#1f4fb4">
+      <tr><td bgcolor="#1f4fb4" colspan="2"><font color="white"><b>solicitud_empleo</b></font></td></tr>
+      <tr><td align="left">🔑 <b>id</b></td><td align="left">INT UNSIGNED</td></tr>
+      <tr><td align="left" port="usuario">◇ usuario_id <i>(FK, NULL)</i></td><td align="left">INT UNSIGNED</td></tr>
+      <tr><td align="left">nombre</td><td align="left">VARCHAR(120)</td></tr>
+      <tr><td align="left">correo</td><td align="left">VARCHAR(160)</td></tr>
+      <tr><td align="left">telefono</td><td align="left">VARCHAR(30)</td></tr>
+      <tr><td align="left">puesto</td><td align="left">VARCHAR(120)</td></tr>
+      <tr><td align="left">experiencia</td><td align="left">TEXT</td></tr>
+      <tr><td align="left">fecha_firma</td><td align="left">DATETIME</td></tr>
+      <tr><td align="left">cadena_original</td><td align="left">TEXT</td></tr>
+      <tr><td align="left">firma_hex</td><td align="left">TEXT</td></tr>
+      <tr><td align="left">certificado_pem</td><td align="left">TEXT</td></tr>
+      <tr><td align="left">creado_en</td><td align="left">DATETIME</td></tr>
+    </table>>];
+
+  { rank=same; usuario; administrador; }
+  { rank=same; solicitud_empleo; certificado_usuario; }
+  usuario -> administrador [style=invis];
+  solicitud_empleo -> certificado_usuario [style=invis];
+
+  // Relaciones (lado "uno" = tee; lado "muchos" = crow)
+  usuario:id:e -> certificado_usuario:usuario:w
+    [dir=both, arrowtail=teetee, arrowhead=crowodot, label="solicita\n1 : N"];
+  administrador:id:e -> certificado_usuario:admin:w
+    [dir=both, arrowtail=teeodot, arrowhead=crowodot, label="firma\n0..1 : N"];
+  usuario:id:e -> solicitud_empleo:usuario:w
+    [dir=both, arrowtail=teeodot, arrowhead=crowodot, label="envía\n0..1 : N"];
+}
