@@ -1,0 +1,54 @@
+// Diagrama de clases (capa PKI y modelo). Generar: dot -Tpdf docs/clases.dot -o docs/clases.pdf
+digraph Clases {
+  graph [rankdir=BT, nodesep=0.5, ranksep=0.7, fontname="Helvetica", pad=0.2];
+  node  [shape=plain, fontname="Helvetica", fontsize=9];
+  edge  [fontname="Helvetica", fontsize=8, color="#444444"];
+
+  FE [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#1f4fb4">
+    <tr><td bgcolor="#1f4fb4"><font color="white"><i>«abstract»</i><br/><b>FirmaElectronica</b></font></td></tr>
+    <tr><td align="left">- identidad : Identidad<br align="left"/>- llavePrivada : OpenSSLAsymmetricKey<br align="left"/>- llavePublicaPem : string<br align="left"/>- csrPem : string<br align="left"/>- certificado : CertificadoX509<br align="left"/></td></tr>
+    <tr><td align="left">+ generar() : void<br align="left"/>+ generarLlaves() : void<br align="left"/>+ crearCsr() : void<br align="left"/><i>+ emitirCertificado() : void</i><br align="left"/>+ firmarDocumento(cadena) : string<br align="left"/>+ verificarFirma(cadena, hex) : ResultadoVerificacion<br align="left"/>+ llaveCorrespondeACertificado() : bool<br align="left"/>+ cargarLlavePrivada(pem) / exportarLlavePrivada()<br align="left"/>+ get/setIdentidad, get/setCertificado, ...<br align="left"/></td></tr>
+  </table>>];
+
+  FA [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#1f4fb4">
+    <tr><td bgcolor="#1f4fb4"><font color="white"><b>FirmaElectronicaAdmin</b></font></td></tr>
+    <tr><td align="left">+ emitirCertificado() : void  <i>(autofirma)</i><br align="left"/>+ firmarCsrUsuario(csrPem) : CertificadoX509<br align="left"/></td></tr>
+  </table>>];
+
+  FU [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#1f4fb4">
+    <tr><td bgcolor="#1f4fb4"><font color="white"><b>FirmaElectronicaUser</b></font></td></tr>
+    <tr><td align="left">+ emitirCertificado() : void  <i>(CSR pendiente)</i><br align="left"/>+ recibirCertificado(cert) : void<br align="left"/></td></tr>
+  </table>>];
+
+  ID [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#555555">
+    <tr><td bgcolor="#e8eefb"><b>Identidad</b></td></tr>
+    <tr><td align="left">- nombre, correo, unidad,<br align="left"/>  organizacion, localidad,<br align="left"/>  estado, pais : string<br align="left"/></td></tr>
+    <tr><td align="left">+ getters / setters (validan)<br align="left"/>+ toDn() : array<br align="left"/>+ getSlug() : string<br align="left"/></td></tr>
+  </table>>];
+
+  CX [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#555555">
+    <tr><td bgcolor="#e8eefb"><b>CertificadoX509</b></td></tr>
+    <tr><td align="left">- pem : string<br align="left"/>- datos : array<br align="left"/></td></tr>
+    <tr><td align="left">+ getSujeto() / getEmisor() : Identidad<br align="left"/>+ getNumeroSerie(), getHuella()<br align="left"/>+ getValidoDesde() / getValidoHasta()<br align="left"/>+ getLlavePublica()<br align="left"/>+ fueFirmadoPor(emisor) : bool<br align="left"/>+ esAutofirmado() : bool<br align="left"/>+ estaVigente() : bool<br align="left"/></td></tr>
+  </table>>];
+
+  VC [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#555555">
+    <tr><td bgcolor="#e8eefb"><b>VerificadorCadena</b></td></tr>
+    <tr><td align="left">- raiz : CertificadoX509<br align="left"/></td></tr>
+    <tr><td align="left">+ verificar(cert) : ResultadoVerificacion<br align="left"/></td></tr>
+  </table>>];
+
+  RV [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#555555">
+    <tr><td bgcolor="#e8eefb"><b>ResultadoVerificacion</b></td></tr>
+    <tr><td align="left">- estado, mensaje : string<br align="left"/>- comprobaciones : array<br align="left"/></td></tr>
+    <tr><td align="left">+ esValida() : bool<br align="left"/>+ agregarComprobacion(...)<br align="left"/></td></tr>
+  </table>>];
+
+  FA -> FE [arrowhead=empty, penwidth=1.4];
+  FU -> FE [arrowhead=empty, penwidth=1.4];
+  FE -> ID [arrowhead=odiamond, dir=back, arrowtail=odiamond, arrowhead=none, label=" 1"];
+  FE -> CX [dir=back, arrowtail=odiamond, arrowhead=none, label=" 0..1"];
+  VC -> CX [arrowhead=vee, style=dashed, label=" usa"];
+  VC -> RV [arrowhead=vee, style=dashed, label=" crea"];
+  { rank=same; FA; FU; VC; }
+}
